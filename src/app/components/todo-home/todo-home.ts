@@ -1,31 +1,38 @@
-import { Component, signal } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { Component, OnInit, signal } from '@angular/core';
+import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
+import { CommonModule } from '@angular/common';
 
 @Component({
   selector: 'app-todo-home',
   templateUrl: './todo-home.html',
-  imports: [FormsModule],
   standalone: true,
+  imports: [CommonModule, ReactiveFormsModule],
   styleUrls: ['./todo-home.css']
 })
-export class TodoHome {
-  task = signal('');
-  taskObj = signal<Task[]>([
+export class TodoHome implements OnInit {
+  taskForm!: FormGroup;
+  taskObj = signal<Task[]>([]);
 
-  ])
-  addTask(): void {
-    if (this.task().trim() === '') {
-      return;
-    }
-    const newTask: Task = {
-      id: this.taskObj().length + 1,
-      title: this.task(),
-      completed: false
-    };
-    this.taskObj.update(tasks => [...tasks, newTask]);
-    this.task.set('');
+  constructor(private fb: FormBuilder) {}
+  
+  ngOnInit(): void {
+    this.taskForm = this.fb.group({
+      task: ['', Validators.required],
+    });
   }
 
+  addTask(): void {
+    const value = this.taskForm.value.task?.trim();
+    if (!value) return;
+
+    const newTask: Task = {
+      id: this.taskObj().length + 1,
+      title: value,
+      completed: false,
+    };
+    this.taskObj.update(tasks => [...tasks, newTask]);
+    this.taskForm.reset();
+  }
 
   toggleTaskCompletion(taskId: number): void {
     this.taskObj.update(tasks =>
@@ -33,13 +40,9 @@ export class TodoHome {
     );
   }
 
-
   removeTask(taskId: number): void {
-    this.taskObj.update(tasks => {
-      return tasks.filter(t => t.id !== taskId);
-    });
+    this.taskObj.update(tasks => tasks.filter(t => t.id !== taskId));
   }
-
 }
 
 interface Task {

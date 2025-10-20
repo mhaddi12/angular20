@@ -89,8 +89,8 @@
     }
 </style>
 
-<form class="task-form" (ngSubmit)="addTask()">
-    <input type="text" name="task" placeholder="Enter Todo" [(ngModel)]="task" />
+<form class="task-form" (ngSubmit)="addTask()" [formGroup]="taskForm">
+    <input type="text" name="task" placeholder="Enter Todo" formControlName="task" />
     <button type="submit">Add Task</button>
 </form>
 
